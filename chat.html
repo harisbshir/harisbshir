@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chat with Haris — Coolism</title>
+<meta name="description" content="Send a message directly to Haris Bashir." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0b0407; --bg-2:#12060b;
+  --surface:#1a0810; --surface-2:#220c16;
+  --border:#33101e; --border-2:#4a1a2a;
+  --maroon:#a3152e; --maroon-hi:#c81c3c;
+  --maroon-soft:rgba(163,21,46,.15);
+  --maroon-glow:rgba(163,21,46,.35);
+  --white:#fff; --text:#ede0e6; --text-2:#a98a95; --text-3:#6e5260;
+  --success:#4ade80;
+  --r-sm:10px; --r:16px; --r-lg:22px; --pill:999px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Inter',system-ui,sans-serif; font-size:16px; line-height:1.65;
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px; -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(ellipse 800px 600px at 50% 0%, rgba(163,21,46,.16), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 0% 100%, rgba(163,21,46,.08), transparent 60%);
+  background-attachment:fixed;
+}
+h1,h2,h3{ font-family:'Sora',sans-serif; font-weight:700; line-height:1.15; letter-spacing:-.02em; }
+a{ color:inherit; text-decoration:none; }
+button{ font:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+img{ max-width:100%; display:block; }
+::selection{ background:var(--maroon); color:var(--white); }
+
+/* Scrollbar */
+::-webkit-scrollbar{ width:8px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background:var(--border-2); border-radius:99px; }
+::-webkit-scrollbar-thumb:hover{ background:var(--maroon); }
+
+:focus-visible{ outline:2px solid var(--maroon-hi); outline-offset:3px; border-radius:6px; }
+
+/* ============ SHELL ============ */
+.chat-shell{
+  width:100%;
+  max-width:520px;
+  height:min(720px, calc(100vh - 40px));
+  display:flex;
+  flex-direction:column;
+  border-radius:var(--r-lg);
+  border:1px solid var(--border-2);
+  background:linear-gradient(160deg, var(--surface-2), var(--surface));
+  box-shadow:
+    0 30px 80px rgba(0,0,0,.6),
+    0 0 0 1px rgba(255,255,255,.02) inset,
+    0 0 100px var(--maroon-glow);
+  overflow:hidden;
+  position:relative;
+}
+
+/* ============ SETUP WARNING ============ */
+.setup-warning{
+  padding:36px 32px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  overflow-y:auto;
+  height:100%;
+}
+.setup-warning h2{
+  font-size:1.35rem;
+  color:var(--white);
+  margin-bottom:4px;
+}
+.setup-warning p{
+  color:var(--text-2);
+  font-size:.92rem;
+  line-height:1.6;
+}
+.setup-warning ol{
+  padding-left:22px;
+  color:var(--text-2);
+  font-size:.9rem;
+  line-height:1.75;
+}
+.setup-warning ol li{ margin-bottom:6px; }
+.setup-warning code{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:2px 7px;
+  border-radius:5px;
+  color:var(--maroon-hi);
+}
+.setup-warning .warn-icon{
+  width:52px; height:52px;
+  border-radius:14px;
+  background:var(--maroon-soft);
+  border:1px solid var(--border-2);
+  display:grid; place-items:center;
+  color:var(--maroon-hi);
+  font-size:1.5rem;
+  margin-bottom:8px;
+}
+.setup-warning .back-link{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--maroon-hi);
+  font-weight:600;
+  font-size:.9rem;
+  margin-top:8px;
+  transition:gap .2s;
+}
+.setup-warning .back-link:hover{ gap:10px; }
+
+/* ============ WELCOME ============ */
+.welcome{
+  padding:40px 32px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  height:100%;
+  gap:8px;
+  overflow-y:auto;
+}
+.welcome-avatar{
+  width:88px; height:88px;
+  border-radius:50%;
+  background:var(--white);
+  color:#0b0407;
+  font-family:'Sora',sans-serif;
+  font-size:1.5rem;
+  font-weight:800;
+  display:grid; place-items:center;
+  margin:0 auto 18px;
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 5px var(--maroon),
+    0 16px 40px var(--maroon-glow);
+}
+.welcome h1{
+  font-size:1.75rem;
+  color:var(--white);
+  text-align:center;
+  margin-bottom:6px;
+}
+.welcome h1 .grad{
+  background:linear-gradient(120deg, #c81c3c, #a3152e 60%, #6b0f20);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.welcome .sub{
+  text-align:center;
+  color:var(--text-2);
+  font-size:.94rem;
+  margin-bottom:28px;
+  line-height:1.55;
+}
+
+.identity-form{
+  display:grid;
+  gap:14px;
+}
+.field{ display:grid; gap:6px; }
+.field label{
+  font-size:.82rem;
+  font-weight:500;
+  color:var(--text-2);
+  letter-spacing:.02em;
+}
+.field small{
+  font-size:.74rem;
+  color:var(--text-3);
+  margin-top:2px;
+}
+.field input{
+  width:100%;
+  padding:13px 16px;
+  border-radius:var(--r-sm);
+  border:1px solid var(--border-2);
+  background:var(--bg);
+  color:var(--white);
+  font-family:inherit;
+  font-size:.94rem;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.field input::placeholder{ color:var(--text-3); }
+.field input:focus{
+  border-color:var(--maroon);
+  box-shadow:0 0 0 3px var(--maroon-soft);
+}
+
+.btn-start{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:14px 26px;
+  margin-top:8px;
+  border-radius:var(--pill);
+  background:var(--white);
+  color:#0b0407;
+  font-size:.94rem;
+  font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+  transition:transform .2s var(--ease), background .25s, color .25s, box-shadow .25s;
+}
+.btn-start:hover{
+  background:var(--maroon);
+  color:var(--white);
+  transform:translateY(-1px);
+  box-shadow:0 12px 28px var(--maroon-glow);
+}
+.btn-start:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+  transform:none;
+}
+
+/* ============ CHAT SCREEN ============ */
+.chat-screen{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  min-height:0;
+}
+
+.chat-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px 18px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  flex:none;
+}
+.chat-header-info{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.chat-avatar{
+  width:42px; height:42px;
+  border-radius:50%;
+  background:var(--white);
+  color:#0b0407;
+  font-family:'Sora',sans-serif;
+  font-size:.85rem;
+  font-weight:800;
+  display:grid; place-items:center;
+  flex:none;
+  box-shadow:0 0 0 2px var(--maroon);
+}
+.chat-header-info > div{ min-width:0; }
+.chat-header-info b{
+  display:block;
+  font-size:.94rem;
+  color:var(--white);
+  font-weight:600;
+  letter-spacing:-.01em;
+}
+.chat-header-info small{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:.76rem;
+  color:var(--text-3);
+  margin-top:1px;
+}
+.chat-header-info small::before{
+  content:"";
+  width:6px; height:6px;
+  border-radius:50%;
+  background:var(--success);
+  box-shadow:0 0 8px var(--success);
+}
+
+.chat-header-actions{ display:flex; gap:4px; flex:none; }
+.icon-btn{
+  width:36px; height:36px;
+  border-radius:10px;
+  border:1px solid var(--border-2);
+  background:var(--surface-2);
+  color:var(--text-2);
+  display:grid; place-items:center;
+  transition:color .2s, border-color .2s, background .2s, transform .2s var(--ease);
+}
+.icon-btn:hover{
+  color:var(--white);
+  border-color:var(--maroon);
+  background:var(--maroon-soft);
+  transform:translateY(-1px);
+}
+
+/* Messages */
+.messages{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:20px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  background:var(--bg-2);
+  scroll-behavior:smooth;
+}
+
+/* day divider */
+.day-divider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:14px 0 6px;
+  color:var(--text-3);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.68rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  font-weight:500;
+}
+.day-divider::before,
+.day-divider::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--border);
+}
+
+/* bubble rows */
+.bubble-row{
+  display:flex;
+  width:100%;
+}
+.bubble-row.from-user{ justify-content:flex-end; }
+.bubble-row.from-admin{ justify-content:flex-start; }
+
+.bubble{
+  max-width:78%;
+  padding:11px 15px;
+  border-radius:18px;
+  font-size:.92rem;
+  line-height:1.5;
+  word-break:break-word;
+  white-space:pre-wrap;
+  position:relative;
+  animation:bubble-in .3s var(--ease);
+}
+@keyframes bubble-in{
+  from{ opacity:0; transform:translateY(6px) scale(.97); }
+  to{ opacity:1; transform:none; }
+}
+
+.bubble-row.from-user .bubble{
+  background:linear-gradient(135deg, var(--maroon-hi), var(--maroon));
+  color:var(--white);
+  border-bottom-right-radius:6px;
+  box-shadow:0 4px 14px rgba(163,21,46,.3);
+}
+.bubble-row.from-admin .bubble{
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--border-2);
+  border-bottom-left-radius:6px;
+}
+
+.bubble time{
+  display:block;
+  margin-top:4px;
+  font-size:.68rem;
+  color:rgba(255,255,255,.55);
+  font-family:'JetBrains Mono',monospace;
+}
+.bubble-row.from-admin .bubble time{
+  color:var(--text-3);
+}
+
+/* states */
+.empty-state,
+.loading,
+.error-state{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  height:100%;
+  min-height:240px;
+  padding:30px;
+  text-align:center;
+  color:var(--text-2);
+  font-size:.92rem;
+  line-height:1.6;
+}
+.empty-state .emoji{
+  font-size:2.4rem;
+  margin-bottom:4px;
+}
+.empty-state b{
+  color:var(--white);
+  display:block;
+  margin-bottom:4px;
+  font-size:1rem;
+}
+.error-state{ color:#ff8b8b; }
+.spinner{
+  width:28px; height:28px;
+  border-radius:50%;
+  border:2px solid var(--border-2);
+  border-top-color:var(--maroon-hi);
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+/* composer */
+.composer{
+  display:flex;
+  gap:10px;
+  padding:14px 16px 18px;
+  border-top:1px solid var(--border);
+  background:var(--surface);
+  flex:none;
+}
+.composer input{
+  flex:1;
+  min-width:0;
+  padding:12px 18px;
+  border-radius:var(--pill);
+  border:1px solid var(--border-2);
+  background:var(--bg);
+  color:var(--white);
+  font-family:inherit;
+  font-size:.94rem;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.composer input::placeholder{ color:var(--text-3); }
+.composer input:focus{
+  border-color:var(--maroon);
+  box-shadow:0 0 0 3px var(--maroon-soft);
+}
+.composer button{
+  width:46px; height:46px;
+  border-radius:50%;
+  background:var(--maroon);
+  color:var(--white);
+  display:grid; place-items:center;
+  flex:none;
+  transition:transform .2s var(--ease), background .2s, box-shadow .2s;
+  box-shadow:0 6px 16px var(--maroon-glow);
+}
+.composer button:hover{
+  background:var(--maroon-hi);
+  transform:translateY(-1px) scale(1.03);
+  box-shadow:0 10px 24px var(--maroon-glow);
+}
+.composer button:disabled{
+  background:var(--border-2);
+  box-shadow:none;
+  cursor:not-allowed;
+  transform:none;
+}
+
+/* chat info bar */
+.chat-info{
+  padding:8px 18px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg-2);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;
+  color:var(--text-3);
+  letter-spacing:.04em;
+  text-align:center;
+  flex:none;
+}
+.chat-info b{ color:var(--text-2); font-weight:500; }
+
+/* responsive */
+@media (max-width:600px){
+  body{ padding:0; }
+  .chat-shell{
+    max-width:none;
+    height:100vh;
+    height:100dvh;
+    border-radius:0;
+    border:none;
+    box-shadow:none;
+  }
+  .chat-shell::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    box-shadow:inset 0 0 120px rgba(163,21,46,.15);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-shell">
+
+  <!-- ============ SETUP WARNING (shown only if Supabase isn't configured) ============ -->
+  <div id="setup-warning" class="setup-warning" hidden>
+    <div class="warn-icon">⚠</div>
+    <h2>Chat isn't set up yet</h2>
+    <p>
+      This chat needs a free <b>Supabase</b> backend to store messages.
+      Follow the steps below to activate it in about 15 minutes.
+    </p>
+    <ol>
+      <li>Create a free account at <code>supabase.com</code></li>
+      <li>Create a new project (any name, any region)</li>
+      <li>Open <b>SQL Editor</b> and run the table setup (see setup guide)</li>
+      <li>Open <b>Project Settings → API</b> and copy the <code>URL</code> and <code>anon key</code></li>
+      <li>Paste them at the top of the <code>&lt;script&gt;</code> in this file</li>
+      <li>Reload the page — chat goes live</li>
+    </ol>
+    <a href="index.html" class="back-link">← Back to portfolio</a>
+  </div>
+
+  <!-- ============ WELCOME ============ -->
+  <div id="welcome-screen" class="welcome" hidden>
+    <div class="welcome-avatar">HB</div>
+    <h1>Chat with <span class="grad">Haris</span></h1>
+    <p class="sub">
+      Pick a display name and a username so I know who's writing.
+      No password, no sign-up — just type and go.
+    </p>
+
+    <form id="identity-form" class="identity-form" novalidate>
+      <div class="field">
+        <label for="inp-name">Your display name</label>
+        <input id="inp-name" name="name" type="text" placeholder="e.g. Jane Doe" required autocomplete="name" maxlength="40" />
+        <small>Shown in the chat so I know what to call you.</small>
+      </div>
+
+      <div class="field">
+        <label for="inp-username">Your username</label>
+        <input id="inp-username" name="username" type="text" placeholder="e.g. jane_doe" required autocomplete="username" maxlength="30" pattern="[a-zA-Z0-9_.\-]+" />
+        <small>Your private chat ID. Use lowercase letters, numbers, _ or -.</small>
+      </div>
+
+      <button type="submit" class="btn-start" id="btn-start">
+        Start chatting
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- ============ CHAT ============ -->
+  <div id="chat-screen" class="chat-screen" hidden>
+    <header class="chat-header">
+      <div class="chat-header-info">
+        <div class="chat-avatar">HB</div>
+        <div>
+          <b>Haris Bashir</b>
+          <small>Usually replies within a day</small>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button class="icon-btn" id="reset-btn" aria-label="Change identity" title="Change identity">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="chat-info">
+      Chatting as <b id="whoami">guest</b>
+    </div>
+
+    <div id="messages" class="messages">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+
+    <form id="message-form" class="composer" novalidate>
+      <input
+        id="message-input"
+        type="text"
+        placeholder="Type a message…"
+        autocomplete="off"
+        maxlength="1000"
+        required
+      />
+      <button type="submit" id="send-btn" aria-label="Send message">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+      </button>
+    </form>
+  </div>
+
+</div>
+
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* ============================================================
+   CONFIG — paste your Supabase project URL and anon key below.
+   Get them from: Supabase dashboard → Project Settings → API
+   ============================================================ */
+const SUPABASE_URL      = 'YOUR_SUPABASE_URL';        // e.g. https://abcdefgh.supabase.co
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';   // long string starting with "eyJ..."
+
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let supabaseClient = null;
+let realtimeChannel = null;
+let currentUser = null;           // { username, name }
+let renderedIds = new Set();      // dedupe realtime events
+
+
+/* ============================================================
+   DOM
+   ============================================================ */
+const setupWarning  = document.getElementById('setup-warning');
+const welcomeScreen = document.getElementById('welcome-screen');
+const chatScreen    = document.getElementById('chat-screen');
+const identityForm  = document.getElementById('identity-form');
+const messageForm   = document.getElementById('message-form');
+const messagesEl    = document.getElementById('messages');
+const messageInput  = document.getElementById('message-input');
+const sendBtn       = document.getElementById('send-btn');
+const resetBtn      = document.getElementById('reset-btn');
+const whoamiEl      = document.getElementById('whoami');
+const inpName       = document.getElementById('inp-name');
+const inpUsername   = document.getElementById('inp-username');
+
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function isConfigured(){
+  return (
+    typeof window.supabase !== 'undefined' &&
+    SUPABASE_URL !== 'YOUR_SUPABASE_URL' &&
+    SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY' &&
+    SUPABASE_URL.startsWith('https://') &&
+    SUPABASE_ANON_KEY.startsWith('eyJ')
+  );
+}
+
+function init(){
+  if (!isConfigured()){
+    setupWarning.hidden = false;
+    return;
+  }
+
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // restore identity
+  try {
+    const stored = localStorage.getItem('coolism_chat_user');
+    if (stored){
+      const parsed = JSON.parse(stored);
+      if (parsed && parsed.username && parsed.name){
+        currentUser = parsed;
+        openChat();
+        return;
+      }
+    }
+  } catch (e){ /* ignore */ }
+
+  showWelcome();
+}
+
+function showWelcome(){
+  welcomeScreen.hidden = false;
+  chatScreen.hidden = true;
+  setupWarning.hidden = true;
+  inpName.focus();
+}
+
+function openChat(){
+  welcomeScreen.hidden = true;
+  chatScreen.hidden = false;
+  whoamiEl.textContent = '@' + currentUser.username;
+  loadMessages();
+  subscribeRealtime();
+  setTimeout(() => messageInput.focus(), 100);
+}
+
+
+/* ============================================================
+   IDENTITY FORM
+   ============================================================ */
+identityForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = inpName.value.trim();
+  const username = inpUsername.value.trim().toLowerCase();
+
+  if (!name || !username){
+    alert('Please fill in both fields.');
+    return;
+  }
+  if (!/^[a-z0-9_.\-]{2,30}$/.test(username)){
+    alert('Username must be 2–30 characters, using only letters, numbers, dot, dash or underscore.');
+    return;
+  }
+
+  currentUser = { username, name };
+  try { localStorage.setItem('coolism_chat_user', JSON.stringify(currentUser)); } catch(e){}
+  openChat();
+});
+
+resetBtn.addEventListener('click', () => {
+  if (!confirm('This will let you enter a different name / username. Continue?')) return;
+  try { localStorage.removeItem('coolism_chat_user'); } catch(e){}
+  currentUser = null;
+  if (realtimeChannel) { supabaseClient.removeChannel(realtimeChannel); realtimeChannel = null; }
+  renderedIds.clear();
+  messagesEl.innerHTML = '';
+  inpName.value = '';
+  inpUsername.value = '';
+  showWelcome();
+});
+
+
+/* ============================================================
+   LOAD MESSAGES
+   ============================================================ */
+async function loadMessages(){
+  messagesEl.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+  const { data, error } = await supabaseClient
+    .from('messages')
+    .select('id, username, name, message, is_admin, created_at')
+    .eq('username', currentUser.username)
+    .order('created_at', { ascending: true });
+
+  if (error){
+    messagesEl.innerHTML = '<div class="error-state">Could not load messages.<br><small>Check your Supabase connection and RLS policies.</small></div>';
+    console.error('[chat] loadMessages error:', error);
+    return;
+  }
+
+  if (!data || data.length === 0){
+    messagesEl.innerHTML = `
+      <div class="empty-state">
+        <div class="emoji">👋</div>
+        <div>
+          <b>Say hi to Haris</b>
+          Send the first message below — I'll reply as soon as I can.
+        </div>
+      </div>`;
+    return;
+  }
+
+  renderedIds.clear();
+  messagesEl.innerHTML = '';
+  let lastDay = null;
+
+  data.forEach(m => {
+    const day = dayLabel(m.created_at);
+    if (day !== lastDay){
+      messagesEl.appendChild(dayDivider(day));
+      lastDay = day;
+    }
+    messagesEl.appendChild(buildBubble(m));
+    renderedIds.add(m.id);
+  });
+
+  scrollToBottom(false);
+}
+
+
+/* ============================================================
+   REALTIME
+   ============================================================ */
+function subscribeRealtime(){
+  if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
+
+  realtimeChannel = supabaseClient
+    .channel('chat-' + currentUser.username)
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'messages',
+      filter: `username=eq.${currentUser.username}`
+    }, (payload) => {
+      const m = payload.new;
+      if (!m || renderedIds.has(m.id)) return;
+
+      // remove empty state if present
+      const empty = messagesEl.querySelector('.empty-state, .loading');
+      if (empty) messagesEl.innerHTML = '';
+
+      // day divider if needed
+      const day = dayLabel(m.created_at);
+      const lastDivider = [...messagesEl.querySelectorAll('.day-divider')].pop();
+      if (!lastDivider || lastDivider.textContent.trim() !== day){
+        messagesEl.appendChild(dayDivider(day));
+      }
+
+      messagesEl.appendChild(buildBubble(m));
+      renderedIds.add(m.id);
+      scrollToBottom(true);
+    })
+    .subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT'){
+        console.warn('[chat] realtime status:', status);
+      }
+    });
+}
+
+
+/* ============================================================
+   SEND MESSAGE
+   ============================================================ */
+messageForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = messageInput.value.trim();
+  if (!text) return;
+
+  sendBtn.disabled = true;
+  messageInput.disabled = true;
+  const backup = text;
+  messageInput.value = '';
+
+  const { error } = await supabaseClient.from('messages').insert({
+    username: currentUser.username,
+    name: currentUser.name,
+    message: text,
+    is_admin: false
+  });
+
+  if (error){
+    console.error('[chat] insert error:', error);
+    messageInput.value = backup;
+    alert('Could not send your message. Please try again in a moment.');
+  }
+
+  messageInput.disabled = false;
+  sendBtn.disabled = false;
+  messageInput.focus();
+});
+
+
+/* ============================================================
+   RENDER HELPERS
+   ============================================================ */
+function buildBubble(m){
+  const row = document.createElement('div');
+  row.className = 'bubble-row ' + (m.is_admin ? 'from-admin' : 'from-user');
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  const text = document.createElement('span');
+  text.textContent = m.message; // textContent = XSS-safe
+  bubble.appendChild(text);
+
+  const t = document.createElement('time');
+  t.textContent = timeLabel(m.created_at);
+  bubble.appendChild(t);
+
+  row.appendChild(bubble);
+  return row;
+}
+
+function dayDivider(label){
+  const d = document.createElement('div');
+  d.className = 'day-divider';
+  d.textContent = label;
+  return d;
+}
+
+function scrollToBottom(smooth){
+  requestAnimationFrame(() => {
+    messagesEl.scrollTo({
+      top: messagesEl.scrollHeight,
+      behavior: smooth ? 'smooth' : 'auto'
+    });
+  });
+}
+
+function timeLabel(iso){
+  const d = new Date(iso);
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function dayLabel(iso){
+  const d = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
+
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  if (same(d, today)) return 'Today';
+  if (same(d, yesterday)) return 'Yesterday';
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+}
+
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+init();
+</script>
+
+</body>
+</html>
